@@ -4,7 +4,18 @@
 # See docs/DEPLOYMENT.md.
 
 stages:
+  - check
   - deploy
+
+# Proves a mirrored non-main push or tag started GitLab CI.
+# Production deploy stays on main only.
+mirror_received:
+  stage: check
+  rules:
+    - if: $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "main"
+    - if: $CI_COMMIT_TAG
+  script:
+    - echo "Mirrored ${CI_COMMIT_SHA} on ${CI_COMMIT_REF_NAME}"
 
 deploy_production:
   stage: deploy
