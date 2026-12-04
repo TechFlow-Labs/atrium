@@ -1,4 +1,5 @@
-# Push to main deploys the Compose stack on the VPS.
+# A tag deploys the Compose stack on the VPS.
+# A plain push to main does not.
 # The job runs only on a shell runner tagged docker-deploy, installed on that host.
 # It does not install Docker or Traefik. Those stay a one-time host setup.
 # See docs/DEPLOYMENT.md.
@@ -8,7 +9,6 @@ stages:
   - deploy
 
 # Proves a mirrored non-main push or tag started GitLab CI.
-# Production deploy stays on main only.
 mirror_received:
   stage: check
   rules:
@@ -26,6 +26,6 @@ deploy_production:
   environment:
     name: production
   rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_TAG
   script:
     - ./deploy/compose-up.sh
