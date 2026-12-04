@@ -1,0 +1,34 @@
+name: Mirror to GitLab
+
+on:
+  push:
+    branches: ['**']
+    tags: ['**']
+  delete:
+  workflow_dispatch:
+
+concurrency:
+  group: mirror
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Push all branches and tags
+        env:
+          MIRROR_URL: ${{ secrets.GITLAB_MIRROR_URL }}
+        run: |
+          # Negative refspecs match the destination ref. Excluding
+          # refs/remotes/origin/HEAD does not drop the symbolic HEAD on Git 2.43
+          # and would create a branch named HEAD.
+          git push --prune "$MIRROR_URL" \
+            '+refs/remotes/origin/*:refs/heads/*' \
+            '^refs/heads/HEAD' \
+            '+refs/tags/*:refs/tags/*'

@@ -117,9 +117,9 @@ Compose starts `migrate` before `app`, and `worker` after `app` is healthy. Post
 2. Confirm `https://<ATRIUM_HOST>/api/health` returns `{"ok":true}`.
 3. Sign up the first account in the browser. Do not seed.
 
-## Deploy on push to main
+## Deploy on a tag
 
-GitLab CI deploys this repo when `main` is pushed. Ansible and GoCD are not involved. The pipeline file is `.gitlab-ci.yml`. The job runs `deploy/compose-up.sh`, which builds and starts Compose, then waits until the app health check passes.
+GitLab CI deploys this repo when a tag is pushed. A plain push to `main` does not deploy. Ansible and GoCD are not involved. The pipeline file is `.gitlab-ci.yml`. The job runs `deploy/compose-up.sh`, which builds and starts Compose, then waits until the app health check passes.
 
 The job is tagged `docker-deploy`. It only runs on a shell runner installed on the VPS, so the runner and the containers share Docker. A GitLab.com shared runner cannot reach the host Docker socket and will not pick up this job. The script pins the Compose project name to `atrium`, so the database volume stays `atrium_atrium-data` across checkouts. `COMPOSE_PROJECT_NAME` overrides that.
 
