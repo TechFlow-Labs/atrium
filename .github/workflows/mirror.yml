@@ -1,4 +1,4 @@
-name: Mirror to GitLab
+name: Mirror to GitLab and Gitea
 
 on:
   push:
@@ -17,13 +17,17 @@ permissions:
 jobs:
   mirror:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [GITLAB, GITEA]
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - name: Push all branches and tags
         env:
-          MIRROR_URL: ${{ secrets.GITLAB_MIRROR_URL }}
+          MIRROR_URL: ${{ matrix.target == 'GITLAB' && secrets.GITLAB_MIRROR_URL || secrets.GITEA_MIRROR_URL }}
         run: |
           # Negative refspecs match the destination ref. Excluding
           # refs/remotes/origin/HEAD does not drop the symbolic HEAD on Git 2.43
