@@ -25,7 +25,10 @@ jobs:
         env:
           MIRROR_URL: ${{ secrets.GITLAB_MIRROR_URL }}
         run: |
+          # Negative refspecs match the destination ref. Excluding
+          # refs/remotes/origin/HEAD does not drop the symbolic HEAD on Git 2.43
+          # and would create a branch named HEAD.
           git push --prune "$MIRROR_URL" \
             '+refs/remotes/origin/*:refs/heads/*' \
-            '^refs/remotes/origin/HEAD' \
+            '^refs/heads/HEAD' \
             '+refs/tags/*:refs/tags/*'
