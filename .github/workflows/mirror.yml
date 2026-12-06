@@ -1,14 +1,13 @@
-name: Mirror to GitLab and Gitea
+name: Mirror
 
 on:
   push:
     branches: ['**']
     tags: ['**']
   delete:
-  workflow_dispatch:
 
 concurrency:
-  group: mirror
+  group: mirror-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -16,23 +15,59 @@ permissions:
 
 jobs:
   mirror:
+    if: github.server_url == 'https://github.com'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        target: [GITLAB, GITEA]
+        target: [gitlab, gitea]
     steps:
       - uses: actions/checkout@v4
+        if: github.event_name == 'push'
         with:
           fetch-depth: 0
-      - name: Push all branches and tags
+          persist-credentials: false
+      - name: Update the other host
         env:
-          MIRROR_URL: ${{ matrix.target == 'GITLAB' && secrets.GITLAB_MIRROR_URL || secrets.GITEA_MIRROR_URL }}
+          MIRROR_URL: ${{ matrix.target == 'gitlab' && secrets.GITLAB_MIRROR_URL || secrets.GITEA_MIRROR_URL }}
+          TARGET: ${{ matrix.target }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          SHA: ${{ github.sha }}
         run: |
-          # Negative refspecs match the destination ref. Excluding
-          # refs/remotes/origin/HEAD does not drop the symbolic HEAD on Git 2.43
-          # and would create a branch named HEAD.
-          git push --prune "$MIRROR_URL" \
-            '+refs/remotes/origin/*:refs/heads/*' \
-            '^refs/heads/HEAD' \
-            '+refs/tags/*:refs/tags/*'
+          set -euo pipefail
+          if [ -z "${MIRROR_URL}" ]; then
+            echo "mirror secret is empty for ${TARGET}" >&2
+            exit 1
+          fi
+          scrub() { sed -E 's#://[^/@ ]+@#://#g'; }
+          if [ "${EVENT_NAME}" = "delete" ]; then
+            work=$(mktemp -d)
+            git init -q "$work"
+            cd "$work"
+          fi
+          current=$(git ls-remote "$MIRROR_URL" "$REF" | awk 'NR==1{print $1}')
+          if [ "${EVENT_NAME}" = "delete" ]; then
+            if [ -z "$current" ]; then
+              echo "${TARGET} already lacks ${REF}"
+              exit 0
+            fi
+            if [ "$TARGET" = "gitlab" ]; then
+              git push -o ci.skip "$MIRROR_URL" ":${REF}" 2>&1 | scrub
+            else
+              git push "$MIRROR_URL" ":${REF}" 2>&1 | scrub
+            fi
+            echo "${TARGET} deleted ${REF}"
+            exit 0
+          fi
+          if [ "$current" = "$SHA" ]; then
+            echo "${TARGET} already has ${SHA} at ${REF}"
+            exit 0
+          fi
+          # ci.skip stops GitLab from starting a pipeline for a mirror push.
+          if [ "$TARGET" = "gitlab" ]; then
+            git push -o ci.skip "$MIRROR_URL" "${SHA}:${REF}" 2>&1 | scrub
+          else
+            git push "$MIRROR_URL" "${SHA}:${REF}" 2>&1 | scrub
+          fi
+          echo "${TARGET} updated ${REF} to ${SHA}"
