@@ -81,6 +81,7 @@ export function Shell({
           <nav className="flex w-full gap-3 overflow-x-auto text-sm md:hidden">
             {[
               ["Home", "/home"],
+              ["Today", "/today"],
               ["Products", "/products"],
               ["Projects", "/projects"],
               ["Issues", "/issues"],

@@ -61,7 +61,7 @@ const SHELL_TOUR: TourStep[] = [
 // Shown once after the first successful login (or after onboarding ends).
 export const APP_TOUR: ScreenGuide = {
   id: "app",
-  version: 2,
+  version: 3,
   title: "Welcome to Atrium",
   intro:
     "Atrium is one place for personal and work projects. This short tour walks through the main screens once. You can reopen it later from the help button in the header.",
@@ -78,6 +78,12 @@ export const APP_TOUR: ScreenGuide = {
       target: "home-panels",
       title: "Priority panels",
       body: "Lists of the most urgent work. Each panel links to its full task list.",
+    },
+    {
+      href: "/today",
+      target: "today-list",
+      title: "Today",
+      body: "A private list for the day. Unfinished items roll forward. Other people in the workspace cannot see them.",
     },
     {
       href: "/projects",
@@ -175,6 +181,29 @@ export const GUIDES = {
         target: "source-filter",
         title: "Sources",
         body: "Show all work, only Atrium tasks, or tasks from one connected provider.",
+      },
+    ],
+  },
+  today: {
+    id: "today",
+    version: 1,
+    title: "Today",
+    intro: "Your private list for the day. It stays with you, and off the project issue unless you link one.",
+    tour: [
+      {
+        target: "today-add",
+        title: "Add a task",
+        body: "Write a short item for today. Linking a project issue is optional, and an unlinked task stays off that issue.",
+      },
+      {
+        target: "today-list",
+        title: "The day",
+        body: "Check an item to finish it, or drop it. Unfinished items show up again tomorrow. Finished and dropped items stay on this day.",
+      },
+      {
+        target: "today-day",
+        title: "Other days",
+        body: "Move to an earlier day to see what you finished or dropped then.",
       },
     ],
   },
