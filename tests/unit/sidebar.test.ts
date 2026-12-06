@@ -9,6 +9,12 @@ describe("sidebar cookies", () => {
     expect(parseSidebarOrder("/home,/tasks,/projects")).not.toContain("/tasks");
   });
 
+  it("inserts today into older sidebar cookies after home", () => {
+    const order = parseSidebarOrder("/home,/products,/projects");
+    expect(order.indexOf("/today")).toBeGreaterThan(order.indexOf("/home"));
+    expect(order.indexOf("/today")).toBeLessThan(order.indexOf("/products"));
+  });
+
   it("inserts products into older sidebar cookies before projects", () => {
     const order = parseSidebarOrder("/home,/projects,/issues,/schedule,/chats,/notes");
     expect(order.indexOf("/products")).toBeGreaterThan(order.indexOf("/home"));

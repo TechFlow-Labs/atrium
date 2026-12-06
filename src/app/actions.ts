@@ -87,6 +87,13 @@ import { createWorkspaceAgent, disableWorkspaceAgent } from "@/server/agents/ser
 import { createMcpToken, revokeMcpToken } from "@/server/mcp/tokens";
 import { createWorkspaceNote } from "@/server/notes/workspace-notes";
 import {
+  createDailyTask,
+  dropDailyTask,
+  finishDailyTask,
+  searchDailyTaskIssues,
+  updateDailyTask,
+} from "@/server/daily-tasks/service";
+import {
   DEV_MOCKS_COOKIE,
   ensureDevMockData,
   isLocalDev,
@@ -108,6 +115,7 @@ async function userId(): Promise<string> {
  */
 function revalidateConsoleData(extra: string[] = []): void {
   revalidatePath("/home");
+  revalidatePath("/today");
   revalidatePath("/schedule");
   revalidatePath("/projects", "layout");
   revalidatePath("/products", "layout");
@@ -1612,6 +1620,75 @@ export async function setDevMocksVisibleAction(formData: FormData): Promise<void
     await ensureDevMockData(user, current.id);
   }
   revalidatePath("/", "layout");
+}
+
+export async function searchDailyTaskIssuesAction(
+  workspaceId: string,
+  query: string,
+): Promise<
+  | { issues: Array<{ id: string; title: string; projectName: string; status: string }> }
+  | { error: string }
+> {
+  try {
+    const issues = await searchDailyTaskIssues(await userId(), workspaceId, query);
+    return { issues };
+  } catch (error) {
+    unstable_rethrow(error);
+    return { error: error instanceof Error ? error.message : "Could not search issues" };
+  }
+}
+
+export async function createDailyTaskAction(_state: ActionState, formData: FormData): Promise<ActionState> {
+  try {
+    const id = await createDailyTask(await userId(), String(formData.get("workspaceId") ?? ""), {
+      title: String(formData.get("title") ?? ""),
+      taskId: String(formData.get("taskId") ?? ""),
+    });
+    revalidateConsoleData();
+    return { notice: id };
+  } catch (error) {
+    unstable_rethrow(error);
+    return { error: error instanceof Error ? error.message : "Could not add the task" };
+  }
+}
+
+export async function updateDailyTaskAction(_state: ActionState, formData: FormData): Promise<ActionState> {
+  try {
+    const id = String(formData.get("id") ?? "");
+    await updateDailyTask(await userId(), String(formData.get("workspaceId") ?? ""), id, {
+      title: String(formData.get("title") ?? ""),
+      taskId: String(formData.get("taskId") ?? ""),
+    });
+    revalidateConsoleData();
+    return { notice: id };
+  } catch (error) {
+    unstable_rethrow(error);
+    return { error: error instanceof Error ? error.message : "Could not save the task" };
+  }
+}
+
+export async function finishDailyTaskAction(_state: ActionState, formData: FormData): Promise<ActionState> {
+  try {
+    const id = String(formData.get("id") ?? "");
+    await finishDailyTask(await userId(), String(formData.get("workspaceId") ?? ""), id);
+    revalidateConsoleData();
+    return { notice: id };
+  } catch (error) {
+    unstable_rethrow(error);
+    return { error: error instanceof Error ? error.message : "Could not finish the task" };
+  }
+}
+
+export async function dropDailyTaskAction(_state: ActionState, formData: FormData): Promise<ActionState> {
+  try {
+    const id = String(formData.get("id") ?? "");
+    await dropDailyTask(await userId(), String(formData.get("workspaceId") ?? ""), id);
+    revalidateConsoleData();
+    return { notice: id };
+  } catch (error) {
+    unstable_rethrow(error);
+    return { error: error instanceof Error ? error.message : "Could not drop the task" };
+  }
 }
 
 export async function reseedDevMocksAction(): Promise<void> {
