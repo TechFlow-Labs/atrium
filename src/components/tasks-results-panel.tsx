@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ListFilter } from "lucide-react";
 import { bulkTaskAction, loadTasksPanelAction } from "@/app/actions";
 import { EmptyResults } from "@/components/empty-results";
+import { useIssueDetailDepth } from "@/components/issue-detail-depth-control";
 import { useTasksFilterValues } from "@/components/tasks-filter-context";
 import { TaskBoard } from "@/components/task-board";
 import { TaskList } from "@/components/task-list";
@@ -23,6 +24,7 @@ export function TasksResultsPanel({
   initialQueryKey: string;
 }) {
   const values = useTasksFilterValues();
+  const detailDepth = useIssueDetailDepth();
   const queryKey = tasksDataQueryKey(values);
   const [panel, setPanel] = useState(initial);
   const [loadedKey, setLoadedKey] = useState(initialQueryKey);
@@ -96,16 +98,21 @@ export function TasksResultsPanel({
       <div className={cn("min-h-0 flex-1 transition-opacity duration-150", pending && "opacity-70")}>
         <TaskBoard
           workspaceId={workspaceId}
+          depth={detailDepth}
           tasks={panel.tasks.map((task) => ({
             id: task.id,
             title: task.title,
+            description: task.description,
             status: task.status,
             priority: task.priority,
             version: task.version,
+            due_at: task.dueAt,
+            assignee_label: task.assigneeLabel,
             provider: task.provider,
             project_name: task.projectName,
             codebase_label: task.codebaseLabel,
             external_url: task.externalUrl,
+            sync_state: task.syncState,
             issue_category: task.issueCategory,
             issue_type: task.issueType,
           }))}
@@ -130,6 +137,7 @@ export function TasksResultsPanel({
       <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
         <TaskList
           workspaceId={workspaceId}
+          depth={detailDepth}
           canWrite={panel.canWrite}
           providerTileStyles={panel.providerTileStyles}
           groupRelated={useRelatedGrouping}

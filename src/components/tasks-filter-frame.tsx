@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { GroupRelatedTasksToggle } from "@/components/group-related-tasks-toggle";
+import { IssueDetailDepthControl, IssueDetailDepthProvider } from "@/components/issue-detail-depth-control";
 import { TasksFilterProvider } from "@/components/tasks-filter-context";
+import { type IssueDetailDepth } from "@/lib/issue-detail-depth";
 import { TaskBulkActions } from "@/components/task-bulk-actions";
 import { TaskFilters, TaskViewToggle } from "@/components/task-filters";
 import {
@@ -29,6 +31,7 @@ export function TasksFilterFrame({
   actions,
   canWrite = false,
   groupRelatedTasks = true,
+  issueDetailDepth = "standard",
   initialValues,
   children,
 }: {
@@ -40,6 +43,7 @@ export function TasksFilterFrame({
   actions?: ReactNode;
   canWrite?: boolean;
   groupRelatedTasks?: boolean;
+  issueDetailDepth?: IssueDetailDepth;
   initialValues: FilterValues;
   children: ReactNode;
 }) {
@@ -65,6 +69,7 @@ export function TasksFilterFrame({
   }, []);
 
   return (
+    <IssueDetailDepthProvider initial={issueDetailDepth}>
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3" data-reveal="">
         <div className="min-w-0">{heading}</div>
@@ -86,6 +91,9 @@ export function TasksFilterFrame({
           <div className="flex items-center" data-tour="task-view">
             <TaskViewToggle values={values} onNavigate={onNavigate} />
           </div>
+          <div className="flex items-center" data-tour="task-detail-depth">
+            <IssueDetailDepthControl />
+          </div>
           <div className="flex items-center" data-tour="task-related-group">
             <GroupRelatedTasksToggle enabled={groupRelatedTasks} />
           </div>
@@ -98,5 +106,6 @@ export function TasksFilterFrame({
         <TasksFilterProvider values={values}>{children}</TasksFilterProvider>
       </div>
     </div>
+    </IssueDetailDepthProvider>
   );
 }

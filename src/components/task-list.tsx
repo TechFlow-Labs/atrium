@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowDown, ArrowUp, ChevronDown, FolderKanban, Link2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, ExternalLink, FolderKanban, Link2 } from "lucide-react";
 import {
   ProviderIcon,
   providerAccents,
@@ -20,6 +20,12 @@ import {
   type TaskLinkEdge,
 } from "@/lib/task-link-groups";
 import { IssueCategoryIcon, IssueTypeIcon } from "@/components/issue-kind-icons";
+import {
+  issueDescriptionExcerpt,
+  showsIssueDetail,
+  type IssueDetailDepth,
+  type IssueDetailField,
+} from "@/lib/issue-detail-depth";
 import { issueKindLabel } from "@/lib/issue-kinds";
 import { cn, formatWhen } from "@/lib/utils";
 
@@ -69,6 +75,7 @@ export function TaskList({
   tasks,
   canWrite,
   workspaceId,
+  depth = "standard",
   providerTileStyles = true,
   groupRelated = true,
   groupByProject = false,
@@ -77,6 +84,7 @@ export function TaskList({
   tasks: TaskListItem[];
   canWrite: boolean;
   workspaceId: string;
+  depth?: IssueDetailDepth;
   providerTileStyles?: boolean;
   groupRelated?: boolean;
   /** When filtering by product, cluster issues under each project. */
@@ -95,6 +103,7 @@ export function TaskList({
             tasks={group.tasks}
             canWrite={canWrite}
             workspaceId={workspaceId}
+            depth={depth}
             providerTileStyles={providerTileStyles}
           />
         ))}
@@ -111,6 +120,7 @@ export function TaskList({
             task={task}
             canWrite={canWrite}
             workspaceId={workspaceId}
+            depth={depth}
             providerTileStyles={providerTileStyles}
           />
         ))}
@@ -130,6 +140,7 @@ export function TaskList({
                 task={segment.task}
                 canWrite={canWrite}
                 workspaceId={workspaceId}
+                depth={depth}
                 providerTileStyles={providerTileStyles}
               />
             </ul>
@@ -159,6 +170,7 @@ export function TaskList({
                     task={task}
                     canWrite={canWrite}
                     workspaceId={workspaceId}
+                    depth={depth}
                     providerTileStyles={providerTileStyles}
                     related
                     relations={
@@ -190,6 +202,7 @@ function ProjectIssueGroup({
   tasks,
   canWrite,
   workspaceId,
+  depth,
   providerTileStyles,
 }: {
   projectId: string;
@@ -197,6 +210,7 @@ function ProjectIssueGroup({
   tasks: TaskListItem[];
   canWrite: boolean;
   workspaceId: string;
+  depth: IssueDetailDepth;
   providerTileStyles: boolean;
 }) {
   const [open, setOpen] = useState(true);
@@ -264,6 +278,7 @@ function ProjectIssueGroup({
                 task={task}
                 canWrite={canWrite}
                 workspaceId={workspaceId}
+                depth={depth}
                 providerTileStyles={providerTileStyles}
                 hideProjectBadge
               />
@@ -307,6 +322,7 @@ function TaskListRow({
   task,
   canWrite,
   workspaceId,
+  depth,
   providerTileStyles,
   related = false,
   relations,
@@ -315,15 +331,33 @@ function TaskListRow({
   task: TaskListItem;
   canWrite: boolean;
   workspaceId: string;
+  depth: IssueDetailDepth;
   providerTileStyles: boolean;
   related?: boolean;
   relations?: RelationDescriptor[];
   hideProjectBadge?: boolean;
 }) {
+  const show = (field: IssueDetailField) => showsIssueDetail(depth, "list", field);
   const accent = providerTileStyles ? taskProviderAccent(task.provider) : null;
   const isRemote = Boolean(task.provider) || Boolean(task.externalUrl);
+  const kind = issueKindLabel(task.issueCategory, task.issueType);
+  const excerpt = issueDescriptionExcerpt(task.description);
+  const compact = depth === "compact";
+  const showProject = show("project") && !hideProjectBadge;
+  const showCodebase = show("codebase") && Boolean(task.codebaseLabel) && (depth === "full" || !hideProjectBadge);
+  const showKind = show("issueKind") && Boolean(kind);
+  const hasSecondary = showProject || showCodebase || showKind || show("assignee");
+  const statusBadge = show("status") ? (
+    <span data-issue-field="status" className="shrink-0">
+      <Badge tone={task.status}>
+        <StatusIcon status={task.status} className="size-3.5" />
+        {task.status.replace("_", " ")}
+      </Badge>
+    </span>
+  ) : null;
+
   return (
-    <li className={cn("relative flex items-stretch", accent && accent.wash)}>
+    <li className={cn("relative flex items-stretch", accent && accent.wash)} data-issue-depth={depth}>
       {relations?.length ? <RelationConnector relations={relations} /> : null}
       {accent ? (
         <div className={cn("w-1 shrink-0 self-stretch", accent.bar)} aria-hidden="true" />
@@ -345,66 +379,106 @@ function TaskListRow({
         href={`/tasks/${task.id}`}
         aria-label={`Open ${task.title}`}
         className={cn(
-          "grid min-w-0 flex-1 grid-cols-1 items-start gap-x-3 gap-y-3 p-3 sm:p-4",
-          "lg:grid-cols-[minmax(14rem,2fr)_minmax(10rem,1.1fr)_7rem_7.5rem_7.5rem_2.5rem] lg:items-center lg:gap-x-5",
+          "min-w-0 flex-1 gap-x-3 gap-y-3 p-3 sm:p-4",
           "transition-colors hover:bg-accent/40 focus-visible:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
           !canWrite && "pl-3 sm:pl-4",
+          compact
+            ? "flex items-center justify-between gap-3"
+            : "grid grid-cols-1 items-start lg:grid-cols-[minmax(14rem,2fr)_minmax(10rem,1.1fr)_7rem_7.5rem_7.5rem_2.5rem] lg:items-center lg:gap-x-5",
         )}
       >
         <div className="min-w-0">
           <p className="flex items-center gap-2 font-medium leading-snug">
             {related ? <Link2 className="size-3.5 shrink-0 text-muted" aria-hidden="true" /> : null}
-            <span className="min-w-0">{task.title}</span>
+            <span className="min-w-0" data-issue-field="title">{task.title}</span>
           </p>
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-            {hideProjectBadge ? null : (
-              <>
-                <Badge tone="project">{task.projectName}</Badge>
-                {task.codebaseLabel ? (
-                  <Badge tone="none" className="normal-case">
-                    {task.codebaseLabel}
+          {show("description") && excerpt ? (
+            <p className="mt-1 line-clamp-2 text-xs text-muted" data-issue-field="description">{excerpt}</p>
+          ) : null}
+          {hasSecondary ? (
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              {showProject ? (
+                <span data-issue-field="project">
+                  <Badge tone="project">{task.projectName}</Badge>
+                </span>
+              ) : null}
+              {showCodebase ? (
+                <span data-issue-field="codebase">
+                  <Badge tone="none" className="normal-case">{task.codebaseLabel}</Badge>
+                </span>
+              ) : null}
+              {showKind ? (
+                <span data-issue-field="issueKind">
+                  <Badge tone="neutral" className="gap-1">
+                    <IssueCategoryIcon categoryId={task.issueCategory} className="size-3.5" />
+                    <IssueTypeIcon typeId={task.issueType} className="size-3.5" />
+                    {kind}
                   </Badge>
-                ) : null}
-              </>
-            )}
-            {issueKindLabel(task.issueCategory, task.issueType) ? (
-              <Badge tone="neutral" className="gap-1">
-                <IssueCategoryIcon categoryId={task.issueCategory} className="size-3.5" />
-                <IssueTypeIcon typeId={task.issueType} className="size-3.5" />
-                {issueKindLabel(task.issueCategory, task.issueType)}
-              </Badge>
-            ) : null}
-            <Badge
-              tone={task.assigneeLabel ? "due" : "none"}
-              className={task.assigneeLabel ? "normal-case" : undefined}
-            >
-              {task.assigneeLabel || "Unassigned"}
-            </Badge>
-          </div>
+                </span>
+              ) : null}
+              {show("assignee") ? (
+                <span data-issue-field="assignee">
+                  <Badge
+                    tone={task.assigneeLabel ? "due" : "none"}
+                    className={task.assigneeLabel ? "normal-case" : undefined}
+                  >
+                    {task.assigneeLabel || "Unassigned"}
+                  </Badge>
+                </span>
+              ) : null}
+            </div>
+          ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 lg:contents">
-          <div className="flex flex-wrap items-center gap-1.5 lg:flex-col lg:items-start lg:gap-1.5">
-            <Badge tone={task.status}>
-              <StatusIcon status={task.status} className="size-3.5" />
-              {task.status.replace("_", " ")}
-            </Badge>
-            <Badge tone={task.priority}>
-              <PriorityIcon priority={task.priority} className="size-3.5" />
-              {task.priority}
-            </Badge>
+        {compact ? statusBadge : (
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 lg:contents">
+            <div className="flex flex-wrap items-center gap-1.5 lg:flex-col lg:items-start lg:gap-1.5">
+              {statusBadge}
+              {show("priority") ? (
+                <span data-issue-field="priority">
+                  <Badge tone={task.priority}>
+                    <PriorityIcon priority={task.priority} className="size-3.5" />
+                    {task.priority}
+                  </Badge>
+                </span>
+              ) : null}
+            </div>
+            {show("due") ? <Meta field="due" label="Due">{formatWhen(task.dueAt)}</Meta> : null}
+            {show("sync") ? (
+              <Meta field="sync" label="Sync">
+                <SyncStateIcon state={task.syncState} className="size-3.5" />
+                {syncStateLabel(task.syncState)}
+              </Meta>
+            ) : null}
+            {show("provider") ? (
+              <Meta field="provider" label="Source" className={accent ? accent.ink : undefined}>
+                <ProviderIcon provider={task.provider} />
+                {providerLabel(task.provider)}
+              </Meta>
+            ) : null}
           </div>
-          <Meta label="Due">{formatWhen(task.dueAt)}</Meta>
-          <Meta label="Sync">
-            <SyncStateIcon state={task.syncState} className="size-3.5" />
-            {syncStateLabel(task.syncState)}
-          </Meta>
-          <Meta label="Source" className={accent ? accent.ink : undefined}>
-            <ProviderIcon provider={task.provider} />
-            {providerLabel(task.provider)}
-          </Meta>
-        </div>
+        )}
       </Link>
+
+      {show("externalLink") && task.externalUrl ? (
+        <div className="flex shrink-0 items-start px-2 pt-3 sm:px-3 sm:pt-4 lg:items-center lg:pt-0">
+          <a
+            href={task.externalUrl}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Open in ${providerLabel(task.provider)}`}
+            title={`Open in ${providerLabel(task.provider)}`}
+            data-issue-field="externalLink"
+            className={cn(
+              "inline-flex size-8 items-center justify-center rounded-md text-muted transition",
+              "hover:bg-accent hover:text-foreground",
+              "outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            )}
+          >
+            <ExternalLink className="size-3.5" aria-hidden="true" />
+          </a>
+        </div>
+      ) : null}
 
       {canWrite ? (
         <div
@@ -428,16 +502,19 @@ function TaskListRow({
 
 function Meta({
   label,
+  field,
   children,
   className,
 }: {
   label: string;
+  field?: string;
   children: React.ReactNode;
   className?: string;
 }) {
   return (
     <div
       aria-label={label}
+      data-issue-field={field}
       className={cn("inline-flex min-w-0 items-center gap-1.5 text-xs text-muted", className)}
     >
       {children}
