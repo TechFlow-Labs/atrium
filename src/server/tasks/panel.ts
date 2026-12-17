@@ -1,6 +1,11 @@
 import { cookies } from "next/headers";
 import { sql } from "drizzle-orm";
 import { parseMotionEnabled } from "@/lib/apply-theme";
+import {
+  ISSUE_DETAIL_DEPTH_COOKIE,
+  parseIssueDetailDepth,
+  type IssueDetailDepth,
+} from "@/lib/issue-detail-depth";
 import { parseFilterList } from "@/lib/task-filters";
 import { withUser } from "@/server/db/client";
 import { listTaskLinkEdgesForTasks, type TaskLinkEdge } from "@/server/tasks/links";
@@ -42,6 +47,7 @@ export type TasksPanelPayload = {
   canWrite: boolean;
   providerTileStyles: boolean;
   groupRelatedTasks: boolean;
+  issueDetailDepth: IssueDetailDepth;
   groupByProject: boolean;
   tasks: TasksPanelTask[];
   linkEdges: TaskLinkEdge[];
@@ -55,8 +61,12 @@ export async function loadTasksPanel(
 ): Promise<TasksPanelPayload> {
   const cookieStore = await cookies();
   const prefs = await withUser(userId, (tx) =>
-    tx.execute<{ provider_tile_styles: boolean; group_related_tasks: boolean }>(sql`
-      select provider_tile_styles, group_related_tasks from user_preferences
+    tx.execute<{
+      provider_tile_styles: boolean;
+      group_related_tasks: boolean;
+      issue_detail_depth: string;
+    }>(sql`
+      select provider_tile_styles, group_related_tasks, issue_detail_depth from user_preferences
       where user_id = current_setting('app.current_user_id', true)
     `),
   );
@@ -66,6 +76,9 @@ export async function loadTasksPanel(
   const groupRelatedTasks = prefs[0]
     ? prefs[0].group_related_tasks !== false
     : parseMotionEnabled(cookieStore.get("atrium_group_related_tasks")?.value);
+  const issueDetailDepth = parseIssueDetailDepth(
+    prefs[0]?.issue_detail_depth ?? cookieStore.get(ISSUE_DETAIL_DEPTH_COOKIE)?.value,
+  );
 
   const productFilter = parseFilterList(filter.product);
   const projectFilter = parseFilterList(filter.project);
@@ -97,6 +110,7 @@ export async function loadTasksPanel(
     canWrite: role !== "viewer",
     providerTileStyles,
     groupRelatedTasks,
+    issueDetailDepth,
     groupByProject,
     linkEdges,
     tasks: tasks.map((task) => ({

@@ -125,6 +125,7 @@ async function TasksContent({
           assignees={assignees}
           canWrite={canWrite}
           groupRelatedTasks={panel.groupRelatedTasks}
+          issueDetailDepth={panel.issueDetailDepth}
           initialValues={initialValues}
           heading={
             <>
