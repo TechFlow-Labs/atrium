@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Fraunces, Outfit } from "next/font/google";
 import { cookies } from "next/headers";
 import { parseMotionEnabled } from "@/lib/apply-theme";
-import { parseColorPalette, parseThemeMode } from "@/lib/theme";
+import { parseColorPalette } from "@/lib/theme";
+import { resolveRequestTheme } from "@/server/appearance/theme";
 import "./globals.css";
 
 // The root layout reads the theme cookies on every request, so it has to block
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const cookieStore = await cookies();
-  const theme = parseThemeMode(cookieStore.get("atrium_theme")?.value);
+  const theme = await resolveRequestTheme();
   const palette = parseColorPalette(cookieStore.get("atrium_palette")?.value);
   const motionOn = parseMotionEnabled(cookieStore.get("atrium_motion")?.value);
   return (
