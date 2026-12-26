@@ -1,0 +1,68 @@
+name: Mirror
+
+on:
+  push:
+    branches: ['**']
+    tags: ['**']
+  delete:
+
+concurrency:
+  group: mirror-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    if: github.server_url == 'https://gitea.techflowlabs.gr'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [github, gitlab]
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'push'
+        with:
+          fetch-depth: 0
+      - name: Update the other host
+        env:
+          MIRROR_URL: ${{ matrix.target == 'github' && secrets.GH_MIRROR_URL || secrets.GITLAB_MIRROR_URL }}
+          TARGET: ${{ matrix.target }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MIRROR_URL}" ]; then
+            echo "mirror secret is empty for ${TARGET}" >&2
+            exit 1
+          fi
+          scrub() { sed -E 's#://[^/@ ]+@#://#g'; }
+          if [ "${EVENT_NAME}" = "delete" ]; then
+            work=$(mktemp -d)
+            git init -q "$work"
+            cd "$work"
+          fi
+          current=$(git ls-remote "$MIRROR_URL" "$REF" | awk 'NR==1{print $1}')
+          if [ "${EVENT_NAME}" = "delete" ]; then
+            if [ -z "$current" ]; then
+              echo "${TARGET} already lacks ${REF}"
+              exit 0
+            fi
+            if [ "$TARGET" = "gitlab" ]; then
+              git push -o ci.skip "$MIRROR_URL" ":${REF}" 2>&1 | scrub
+            else
+              git push "$MIRROR_URL" ":${REF}" 2>&1 | scrub
+            fi
+            echo "${TARGET} deleted ${REF}"
+            exit 0
+          fi
+          if [ "$current" = "$SHA" ]; then
+            echo "${TARGET} already has ${SHA} at ${REF}"
+            exit 0
+          fi
+          if [ "$TARGET" = "gitlab" ]; then
+            git push -o ci.skip "$MIRROR_URL" "${SHA}:${REF}" 2>&1 | scrub
+          else
+            git push "$MIRROR_URL" "${SHA}:${REF}" 2>&1 | scrub
+          fi
+          echo "${TARGET} updated ${REF} to ${SHA}"
