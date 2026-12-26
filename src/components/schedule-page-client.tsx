@@ -188,7 +188,7 @@ export function SchedulePageClient({
                         {due.map((task) => (
                           <li key={String(task.id)} className="text-xs">
                             <Link
-                              href={`/tasks/${String(task.id)}`}
+                              href={`/issues/${String(task.id)}`}
                               className="inline-flex items-center gap-1 font-medium underline-offset-2 hover:underline"
                             >
                               <span className="line-clamp-2">{String(task.title)}</span>

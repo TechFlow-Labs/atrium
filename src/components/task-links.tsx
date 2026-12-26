@@ -128,7 +128,7 @@ export function TaskLinks({
                       <ProviderIcon provider={link.provider} className="mt-0.5 size-4 shrink-0" />
                       <div className="min-w-0 flex-1">
                         <Link
-                          href={`/tasks/${link.taskId}`}
+                          href={`/issues/${link.taskId}`}
                           className="block truncate text-sm font-medium underline-offset-2 hover:underline"
                         >
                           {link.title}
@@ -144,7 +144,7 @@ export function TaskLinks({
                           <input type="hidden" name="taskId" value={taskId} />
                           <input type="hidden" name="relatedTaskId" value={link.taskId} />
                           <input type="hidden" name="linkId" value={link.id} />
-                          <input type="hidden" name="returnTo" value={`/tasks/${taskId}`} />
+                          <input type="hidden" name="returnTo" value={`/issues/${taskId}`} />
                           <Button
                             type="submit"
                             variant="ghost"
@@ -169,7 +169,7 @@ export function TaskLinks({
         <form action={formAction} className="space-y-3 rounded-lg border bg-card p-3">
           <input type="hidden" name="workspaceId" value={workspaceId} />
           <input type="hidden" name="taskId" value={taskId} />
-          <input type="hidden" name="returnTo" value={`/tasks/${taskId}`} />
+          <input type="hidden" name="returnTo" value={`/issues/${taskId}`} />
           <input type="hidden" name="toTaskId" value={selected?.id ?? ""} />
 
           <div>

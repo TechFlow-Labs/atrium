@@ -34,7 +34,7 @@ export function TaskSubtasks({
     data.set("version", String(subtask.version));
     data.set("status", subtask.status === "done" ? "open" : "done");
     data.set("silent", "1");
-    data.set("returnTo", `/tasks/${parentTaskId}`);
+    data.set("returnTo", `/issues/${parentTaskId}`);
     startTransition(() => {
       void updateTaskAction(data);
     });

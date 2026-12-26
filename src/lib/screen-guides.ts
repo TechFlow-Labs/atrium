@@ -98,13 +98,13 @@ export const APP_TOUR: ScreenGuide = {
       body: "Counts for products, projects, attention, and completion. Each tile links into the matching list.",
     },
     {
-      href: "/tasks",
+      href: "/issues",
       target: "task-filters",
       title: "Issues",
       body: "Search and filter every issue you can see across the workspace.",
     },
     {
-      href: "/tasks",
+      href: "/issues",
       target: "task-view",
       title: "List and board",
       body: "Switch between a list and a board grouped by status.",
@@ -488,7 +488,12 @@ export type GuideId = keyof typeof GUIDES;
 const DETAIL_GUIDES: Record<string, GuideId> = {
   projects: "project",
   tasks: "task",
+  issues: "task",
   integrations: "integration",
+};
+
+const LIST_GUIDES: Record<string, GuideId> = {
+  issues: "tasks",
 };
 
 const LIST_GUIDE_IDS = new Set<string>(Object.keys(GUIDES));
@@ -496,7 +501,8 @@ const LIST_GUIDE_IDS = new Set<string>(Object.keys(GUIDES));
 export function guideIdForPath(pathname: string): GuideId | null {
   const [first, second] = pathname.split("/").filter(Boolean);
   if (!first) return null;
-  if (second && DETAIL_GUIDES[first]) return DETAIL_GUIDES[first];
+  if (second && Object.hasOwn(DETAIL_GUIDES, first)) return DETAIL_GUIDES[first];
+  if (Object.hasOwn(LIST_GUIDES, first)) return LIST_GUIDES[first];
   return LIST_GUIDE_IDS.has(first) ? (first as GuideId) : null;
 }
 

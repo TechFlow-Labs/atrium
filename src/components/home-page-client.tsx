@@ -154,12 +154,12 @@ export function HomePageClient({
   const sourceQuery = source ? `&source=${encodeURIComponent(source)}` : "";
   const dueBefore = feed.weekEnd;
   const staleCount = feed.health.filter((row) => row.stale || row.last_error).length;
-  const attentionHref = `/tasks?priority=attention${sourceQuery}`;
-  const dueSoonHref = `/tasks?dueBefore=${encodeURIComponent(String(dueBefore))}${sourceQuery}`;
-  const blockedHref = `/tasks?status=blocked${sourceQuery}`;
-  const openHref = `/tasks?status=open${sourceQuery}`;
-  const inProgressHref = `/tasks?status=in_progress${sourceQuery}`;
-  const doneHref = `/tasks?status=done${sourceQuery}`;
+  const attentionHref = `/issues?priority=attention${sourceQuery}`;
+  const dueSoonHref = `/issues?dueBefore=${encodeURIComponent(String(dueBefore))}${sourceQuery}`;
+  const blockedHref = `/issues?status=blocked${sourceQuery}`;
+  const openHref = `/issues?status=open${sourceQuery}`;
+  const inProgressHref = `/issues?status=in_progress${sourceQuery}`;
+  const doneHref = `/issues?status=done${sourceQuery}`;
   const projectsHref = "/projects";
   const showNoProjects = feed.stats.projects === 0;
 
@@ -196,12 +196,12 @@ export function HomePageClient({
           <HomeActionsMenu
             items={[
               {
-                href: `/tasks${source ? `?source=${encodeURIComponent(source)}` : ""}`,
+                href: `/issues${source ? `?source=${encodeURIComponent(source)}` : ""}`,
                 label: "All issues",
                 icon: "ListTodo",
               },
               {
-                href: `/tasks?view=board${sourceQuery}`,
+                href: `/issues?view=board${sourceQuery}`,
                 label: "Board",
                 icon: "Columns3",
               },
@@ -299,7 +299,7 @@ export function HomePageClient({
             {feed.priorities.map((task) => (
               <TaskLine
                 key={String(task.id)}
-                href={`/tasks/${String(task.id)}`}
+                href={`/issues/${String(task.id)}`}
                 title={task.title}
                 provider={task.provider}
                 tags={[
@@ -320,7 +320,7 @@ export function HomePageClient({
             {feed.dueSoon.map((task) => (
               <TaskLine
                 key={String(task.id)}
-                href={`/tasks/${String(task.id)}`}
+                href={`/issues/${String(task.id)}`}
                 title={task.title}
                 provider={task.provider}
                 tags={[
@@ -339,7 +339,7 @@ export function HomePageClient({
             {feed.blocked.map((task) => (
               <TaskLine
                 key={String(task.id)}
-                href={`/tasks/${String(task.id)}`}
+                href={`/issues/${String(task.id)}`}
                 title={task.title}
                 provider={task.provider}
                 tags={[
@@ -393,7 +393,7 @@ function ProductSummaryCard({
         <div>
           <dt className="text-muted">Open</dt>
           <dd className="mt-0.5 text-lg font-medium tabular-nums">
-            <Link href={`/tasks?product=${encodeURIComponent(product.id)}&status=open${sourceQuery}`} className="hover:underline">
+            <Link href={`/issues?product=${encodeURIComponent(product.id)}&status=open${sourceQuery}`} className="hover:underline">
               {product.open}
             </Link>
           </dd>
@@ -401,7 +401,7 @@ function ProductSummaryCard({
         <div>
           <dt className="text-muted">In progress</dt>
           <dd className="mt-0.5 text-lg font-medium tabular-nums">
-            <Link href={`/tasks?product=${encodeURIComponent(product.id)}&status=in_progress${sourceQuery}`} className="hover:underline">
+            <Link href={`/issues?product=${encodeURIComponent(product.id)}&status=in_progress${sourceQuery}`} className="hover:underline">
               {product.inProgress}
             </Link>
           </dd>

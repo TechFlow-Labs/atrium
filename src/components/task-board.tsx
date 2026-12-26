@@ -119,7 +119,7 @@ function MobileStatusForm({
       <input type="hidden" name="workspaceId" value={workspaceId} />
       <input type="hidden" name="taskId" value={taskId} />
       <input type="hidden" name="version" value={version} />
-      <input type="hidden" name="returnTo" value="/tasks?view=board" />
+      <input type="hidden" name="returnTo" value="/issues?view=board" />
       <MenuSelect
         name="status"
         defaultValue={status}
@@ -417,7 +417,7 @@ export function TaskBoard({
     data.set("taskId", task.id);
     data.set("version", String(task.version));
     data.set("status", nextStatus);
-    data.set("returnTo", "/tasks?view=board");
+    data.set("returnTo", "/issues?view=board");
     data.set("silent", "1");
     try {
       await updateTaskAction(data);
@@ -519,7 +519,7 @@ export function TaskBoard({
                         ) : null}
                         <SourceLinkButton task={task} />
                         <Link
-                          href={`/tasks/${task.id}`}
+                          href={`/issues/${task.id}`}
                           className={cn(
                             "block p-3",
                             accent && "pl-3.5",

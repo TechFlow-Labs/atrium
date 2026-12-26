@@ -129,7 +129,7 @@ export function TaskComments({
       {showComposer ? (
         <form action={formAction} className="mt-auto space-y-2">
           <input type="hidden" name="taskId" value={taskId} />
-          <input type="hidden" name="returnTo" value={`/tasks/${taskId}`} />
+          <input type="hidden" name="returnTo" value={`/issues/${taskId}`} />
           <div className="rounded-lg border bg-card focus-within:ring-2 focus-within:ring-ring">
             <div className="flex items-start gap-3 px-3 pt-3">
               <CommentAvatar name={composerName} size="sm" />

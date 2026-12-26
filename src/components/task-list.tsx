@@ -342,7 +342,7 @@ function TaskListRow({
       ) : null}
 
       <Link
-        href={`/tasks/${task.id}`}
+        href={`/issues/${task.id}`}
         aria-label={`Open ${task.title}`}
         className={cn(
           "grid min-w-0 flex-1 grid-cols-1 items-start gap-x-3 gap-y-3 p-3 sm:p-4",

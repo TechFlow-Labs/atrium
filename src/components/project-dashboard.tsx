@@ -159,7 +159,7 @@ export function ProjectTaskPanel({
 export function ProjectTaskLine({ task }: { task: DashboardTask }) {
   return (
     <Link
-      href={`/tasks/${task.id}`}
+      href={`/issues/${task.id}`}
       className="block rounded-lg border border-border/80 bg-background px-3 py-2.5 shadow-sm transition hover:border-foreground/20 hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <p className="font-medium leading-snug">{task.title}</p>
