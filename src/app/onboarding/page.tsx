@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { OnboardingWizard } from "@/components/onboarding-wizard";
 import { ScreenLoader } from "@/components/screen-loader";
 import { parseMotionEnabled } from "@/lib/apply-theme";
-import { parseColorPalette, parseThemeMode } from "@/lib/theme";
+import { parseColorPalette } from "@/lib/theme";
+import { resolveRequestTheme } from "@/server/appearance/theme";
 import { getSessionUser } from "@/server/auth/session";
 import { workspaceContext } from "@/server/auth/workspace";
 import { providerCatalog } from "@/server/integrations/catalog";
@@ -45,7 +46,7 @@ async function OnboardingContent() {
       userName={user.name}
       profile={profile}
       appearance={{
-        theme: parseThemeMode(cookieStore.get("atrium_theme")?.value),
+        theme: await resolveRequestTheme(),
         palette: parseColorPalette(cookieStore.get("atrium_palette")?.value),
         animationsEnabled: flags?.animationsEnabled ?? parseMotionEnabled(cookieStore.get("atrium_motion")?.value),
         providerTileStyles: flags?.providerTileStyles ?? parseMotionEnabled(cookieStore.get("atrium_provider_tiles")?.value),

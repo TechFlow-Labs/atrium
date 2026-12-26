@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Shell } from "@/components/shell";
+import { resolveRequestTheme } from "@/server/appearance/theme";
 import { getSessionUser } from "@/server/auth/session";
 import { workspaceContext } from "@/server/auth/workspace";
 import { ensurePersonalWorkspace, listWorkspaceContexts } from "@/server/workspaces/service";
@@ -42,7 +43,7 @@ async function Frame({ children }: { children: React.ReactNode }) {
     await ensureDevMockDataForAccount(user.id, workspaces);
   }
   const cookieStore = await cookies();
-  const theme = cookieStore.get("atrium_theme")?.value === "dark" ? "dark" : "light";
+  const theme = await resolveRequestTheme();
   const sidebarCollapsed = cookieStore.get("atrium_sidebar")?.value === "collapsed";
   const mocksVisible = localDev ? await areDevMocksVisible() : true;
   return (

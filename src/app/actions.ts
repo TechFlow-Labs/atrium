@@ -82,7 +82,8 @@ import {
 } from "@/server/integrations/oauth-apps";
 import { markGuideSeen } from "@/server/guides/service";
 import { parseProjectsLayout, type ProjectsLayout } from "@/lib/projects-layout";
-import { parseColorPalette, parseThemeMode } from "@/lib/theme";
+import { parseColorPalette, parseThemeMode, themeCookieOptions } from "@/lib/theme";
+import { persistThemeCookie, syncThemeOnLogin, writeUserTheme } from "@/server/appearance/theme";
 import { createWorkspaceAgent, disableWorkspaceAgent } from "@/server/agents/service";
 import { createMcpToken, revokeMcpToken } from "@/server/mcp/tokens";
 import { createWorkspaceNote } from "@/server/notes/workspace-notes";
@@ -163,19 +164,20 @@ export async function loginAction(_state: ActionState, formData: FormData): Prom
   if (!(await allowRequest(`auth:${await clientKey()}`, 10, 15 * 60 * 1000))) {
     return { error: "Too many attempts. Wait a few minutes and try again." };
   }
+  let signedIn: { user: { id: string; name: string } };
   try {
-    await getAuth().api.signInEmail({
+    signedIn = await getAuth().api.signInEmail({
       body: { email, password: secret, rememberMe },
       headers: await headers(),
     });
   } catch {
     return { error: "Email or password is incorrect" };
   }
-  const user = await getSessionUser();
-  if (user) {
-    await ensurePersonalWorkspace(user.id, user.name);
-    await withUser(user.id, (tx) => writeAudit(tx, { workspaceId: null, action: "auth.signed_in", entityType: "user", entityId: user.id }));
-  }
+  await ensurePersonalWorkspace(signedIn.user.id, signedIn.user.name);
+  await syncThemeOnLogin(signedIn.user.id);
+  await withUser(signedIn.user.id, (tx) =>
+    writeAudit(tx, { workspaceId: null, action: "auth.signed_in", entityType: "user", entityId: signedIn.user.id }),
+  );
   redirect("/home");
 }
 
@@ -1182,7 +1184,7 @@ export async function settingsAction(formData: FormData): Promise<void> {
   const theme = parseThemeMode(String(formData.get("theme") ?? "light"));
   const palette = parseColorPalette(String(formData.get("palette") ?? "grove"));
   const jar = await cookies();
-  jar.set("atrium_theme", theme, { path: "/", sameSite: "lax" });
+  jar.set("atrium_theme", theme, themeCookieOptions());
   jar.set("atrium_palette", palette, { path: "/", sameSite: "lax" });
   await withUser(user, async (tx) => {
     await tx.execute(sql`
@@ -1283,23 +1285,8 @@ export async function groupRelatedTasksAction(formData: FormData): Promise<void>
 export async function themeAction(formData: FormData): Promise<void> {
   const user = await userId();
   const theme = parseThemeMode(String(formData.get("theme") ?? "light"));
-  (await cookies()).set("atrium_theme", theme, { path: "/", sameSite: "lax" });
-  await withUser(user, async (tx) => {
-    await tx.execute(sql`
-      insert into user_preferences (user_id, timezone, theme, palette, notify_sync_errors, notify_assignments)
-      values (
-        current_setting('app.current_user_id', true),
-        'UTC',
-        ${theme},
-        'grove',
-        true,
-        true
-      )
-      on conflict (user_id) do update set
-        theme = excluded.theme,
-        updated_at = now()
-    `);
-  });
+  await persistThemeCookie(theme);
+  await writeUserTheme(user, theme);
   revalidatePath("/", "layout");
 }
 

@@ -1,6 +1,17 @@
 export const THEME_MODES = ["light", "dark"] as const;
 export type ThemeMode = (typeof THEME_MODES)[number];
 
+export const THEME_COOKIE = "atrium_theme";
+export const THEME_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+
+export function themeCookieOptions(): { path: "/"; sameSite: "lax"; maxAge: number } {
+  return { path: "/", sameSite: "lax", maxAge: THEME_COOKIE_MAX_AGE };
+}
+
+export function readThemeCookie(value: string | null | undefined): ThemeMode | null {
+  return value === "dark" || value === "light" ? value : null;
+}
+
 export const COLOR_PALETTES = [
   {
     id: "grove",
@@ -39,7 +50,7 @@ export type ColorPaletteId = (typeof COLOR_PALETTES)[number]["id"];
 export const DEFAULT_PALETTE: ColorPaletteId = "grove";
 
 export function parseThemeMode(value: string | null | undefined): ThemeMode {
-  return value === "dark" ? "dark" : "light";
+  return readThemeCookie(value) ?? "light";
 }
 
 export function parseColorPalette(value: string | null | undefined): ColorPaletteId {

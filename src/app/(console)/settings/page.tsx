@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input, Label } from "@/components/ui/field";
 import { parseMotionEnabled } from "@/lib/apply-theme";
-import { parseColorPalette, parseThemeMode } from "@/lib/theme";
+import { parseColorPalette } from "@/lib/theme";
+import { resolveRequestTheme } from "@/server/appearance/theme";
 import { getSessionUser } from "@/server/auth/session";
 import { withUser } from "@/server/db/client";
 import { sql } from "drizzle-orm";
@@ -31,7 +32,7 @@ async function SettingsContent() {
   const user = await getSessionUser();
   if (!user) redirect("/login");
   const cookieStore = await cookies();
-  const theme = parseThemeMode(cookieStore.get("atrium_theme")?.value);
+  const theme = await resolveRequestTheme();
   const palette = parseColorPalette(cookieStore.get("atrium_palette")?.value);
   const prefs = await withUser(user.id, (tx) => tx.execute<{
     timezone: string;
