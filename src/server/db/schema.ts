@@ -351,6 +351,10 @@ export const userPreferences = pgTable("user_preferences", {
   animationsEnabled: boolean("animations_enabled").notNull().default(true),
   providerTileStyles: boolean("provider_tile_styles").notNull().default(true),
   groupRelatedTasks: boolean("group_related_tasks").notNull().default(true),
+  issueDetailDepth: text("issue_detail_depth")
+    .$type<"compact" | "standard" | "full">()
+    .notNull()
+    .default("standard"),
   projectsLayout: jsonb("projects_layout"),
   updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
 });

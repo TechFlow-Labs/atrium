@@ -12,12 +12,18 @@ import {
   providerKey,
   providerLabel,
 } from "@/components/provider-icon";
-import { PriorityIcon, StatusIcon } from "@/components/task-meta-icons";
+import { PriorityIcon, StatusIcon, SyncStateIcon, syncStateLabel } from "@/components/task-meta-icons";
 import { Badge } from "@/components/ui/badge";
 import { MenuSelect } from "@/components/ui/menu-select";
 import { IssueCategoryIcon, IssueTypeIcon } from "@/components/issue-kind-icons";
+import {
+  issueDescriptionExcerpt,
+  showsIssueDetail,
+  type IssueDetailDepth,
+  type IssueDetailField,
+} from "@/lib/issue-detail-depth";
 import { issueKindLabel } from "@/lib/issue-kinds";
-import { cn } from "@/lib/utils";
+import { cn, formatWhen } from "@/lib/utils";
 
 function taskProviderAccent(provider: string | null | undefined) {
   return providerAccents[providerKey(provider)] ?? providerAccents.native!;
@@ -43,13 +49,17 @@ const STATUS_OPTIONS = COLUMNS.map((status) => ({
 type BoardTask = {
   id: string;
   title: string;
+  description: string;
   status: string;
   priority: string;
   version: number;
+  due_at: string | null;
+  assignee_label: string | null;
   provider: string | null;
   project_name: string;
   codebase_label?: string | null;
   external_url: string | null;
+  sync_state: string;
   issue_category?: string | null;
   issue_type?: string | null;
 };
@@ -134,42 +144,109 @@ function MobileStatusForm({
 
 function TaskCardBody({
   task,
+  depth,
   reserveSourceSlot = false,
   providerStyles = false,
   related = false,
 }: {
   task: BoardTask;
+  depth: IssueDetailDepth;
   reserveSourceSlot?: boolean;
   providerStyles?: boolean;
   related?: boolean;
 }) {
+  const show = (field: IssueDetailField) => showsIssueDetail(depth, "board", field);
   const accent = providerStyles ? taskProviderAccent(task.provider) : null;
+  const kind = issueKindLabel(task.issue_category, task.issue_type);
+  const excerpt = issueDescriptionExcerpt(task.description);
+  const showProjectLine = show("project") || (show("codebase") && Boolean(task.codebase_label));
+  const showBadges =
+    (show("issueKind") && Boolean(kind))
+    || show("priority")
+    || show("assignee")
+    || show("due")
+    || show("sync")
+    || show("provider");
   return (
     <>
-      <p className={cn("flex items-center gap-1.5 font-medium", reserveSourceSlot && task.external_url && "pr-8")}>
+      <p className={cn(
+        "flex items-center gap-1.5 font-medium",
+        reserveSourceSlot && show("externalLink") && task.external_url && "pr-8",
+      )}>
         {related ? <Link2 className="size-3.5 shrink-0 text-primary" aria-hidden="true" /> : null}
-        <span className="min-w-0">{task.title}</span>
+        <span className="min-w-0" data-issue-field="title">{task.title}</span>
       </p>
-      <div className={cn("mt-0.5 space-y-0.5 text-xs", accent ? accent.ink : "text-muted")}>
-        <p className="truncate">{task.project_name}</p>
-        {task.codebase_label ? (
-          <p className="truncate normal-case opacity-80" title="Codebase">{task.codebase_label}</p>
-        ) : null}
-      </div>
-      <div className="mt-2 flex flex-wrap gap-1">
-        {issueKindLabel(task.issue_category, task.issue_type) ? (
-          <Badge tone="neutral" className="gap-1">
-            <IssueCategoryIcon categoryId={task.issue_category} className="size-3.5" />
-            <IssueTypeIcon typeId={task.issue_type} className="size-3.5" />
-            {issueKindLabel(task.issue_category, task.issue_type)}
+      {show("status") ? (
+        <div className="mt-1.5" data-issue-field="status">
+          <Badge tone={task.status}>
+            <StatusIcon status={task.status} className="size-3.5" />
+            {task.status.replace("_", " ")}
           </Badge>
-        ) : null}
-        <Badge tone={task.priority}>
-          <PriorityIcon priority={task.priority} className="size-3.5" />
-          {task.priority}
-        </Badge>
-        <ProviderIcon provider={task.provider} />
-      </div>
+        </div>
+      ) : null}
+      {show("description") && excerpt ? (
+        <p className="mt-1.5 line-clamp-2 text-xs text-muted" data-issue-field="description">{excerpt}</p>
+      ) : null}
+      {showProjectLine ? (
+        <div className={cn("mt-0.5 space-y-0.5 text-xs", accent ? accent.ink : "text-muted")}>
+          {show("project") ? (
+            <p className="truncate" data-issue-field="project">{task.project_name}</p>
+          ) : null}
+          {show("codebase") && task.codebase_label ? (
+            <p className="truncate normal-case opacity-80" title="Codebase" data-issue-field="codebase">
+              {task.codebase_label}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+      {showBadges ? (
+        <div className="mt-2 flex flex-wrap items-center gap-1">
+          {show("issueKind") && kind ? (
+            <span data-issue-field="issueKind">
+              <Badge tone="neutral" className="gap-1">
+                <IssueCategoryIcon categoryId={task.issue_category} className="size-3.5" />
+                <IssueTypeIcon typeId={task.issue_type} className="size-3.5" />
+                {kind}
+              </Badge>
+            </span>
+          ) : null}
+          {show("priority") ? (
+            <span data-issue-field="priority">
+              <Badge tone={task.priority}>
+                <PriorityIcon priority={task.priority} className="size-3.5" />
+                {task.priority}
+              </Badge>
+            </span>
+          ) : null}
+          {show("assignee") ? (
+            <span data-issue-field="assignee">
+              <Badge
+                tone={task.assignee_label ? "due" : "none"}
+                className={task.assignee_label ? "normal-case" : undefined}
+              >
+                {task.assignee_label || "Unassigned"}
+              </Badge>
+            </span>
+          ) : null}
+          {show("due") ? (
+            <span data-issue-field="due" className="inline-flex items-center text-xs text-muted">
+              {formatWhen(task.due_at)}
+            </span>
+          ) : null}
+          {show("sync") ? (
+            <span data-issue-field="sync" className="inline-flex items-center gap-1.5 text-xs text-muted">
+              <SyncStateIcon state={task.sync_state} className="size-3.5" />
+              {syncStateLabel(task.sync_state)}
+            </span>
+          ) : null}
+          {show("provider") ? (
+            <span data-issue-field="provider" className="inline-flex items-center gap-1.5 text-xs">
+              <ProviderIcon provider={task.provider} />
+              {depth === "full" ? providerLabel(task.provider) : null}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
     </>
   );
 }
@@ -187,6 +264,7 @@ function SourceLinkButton({ task }: { task: BoardTask }) {
       data-no-drag
       onClick={(event) => event.stopPropagation()}
       onPointerDown={(event) => event.stopPropagation()}
+      data-issue-field="externalLink"
       className={cn(
         "absolute right-2 top-2 z-10 inline-flex size-7 items-center justify-center rounded-md border border-border bg-card text-muted",
         "transition hover:border-foreground/20 hover:bg-accent hover:text-foreground",
@@ -201,11 +279,13 @@ function SourceLinkButton({ task }: { task: BoardTask }) {
 export function TaskBoard({
   workspaceId,
   tasks,
+  depth = "standard",
   providerTileStyles = true,
   relatedGroupIds,
 }: {
   workspaceId: string;
   tasks: BoardTask[];
+  depth?: IssueDetailDepth;
   providerTileStyles?: boolean;
   /** task id → group id for multi-task relationship components */
   relatedGroupIds?: Map<string, string> | Record<string, string>;
@@ -497,6 +577,7 @@ export function TaskBoard({
                       <article
                         data-task-card
                         data-task-id={task.id}
+                        data-issue-depth={depth}
                         aria-busy={isSaving}
                         aria-hidden={isDragSource || undefined}
                         onPointerDown={(event) => onCardPointerDown(event, task)}
@@ -517,7 +598,7 @@ export function TaskBoard({
                         {accent ? (
                           <div className={cn("absolute inset-y-0 left-0 w-1", accent.bar)} aria-hidden="true" />
                         ) : null}
-                        <SourceLinkButton task={task} />
+                        {showsIssueDetail(depth, "board", "externalLink") ? <SourceLinkButton task={task} /> : null}
                         <Link
                           href={`/tasks/${task.id}`}
                           className={cn(
@@ -537,6 +618,7 @@ export function TaskBoard({
                         >
                           <TaskCardBody
                             task={task}
+                            depth={depth}
                             reserveSourceSlot
                             providerStyles={providerTileStyles}
                             related={related}
@@ -590,6 +672,7 @@ export function TaskBoard({
           <div className={cn("p-3", providerTileStyles && "pl-3.5")}>
             <TaskCardBody
               task={draggedTask}
+              depth={depth}
               reserveSourceSlot
               providerStyles={providerTileStyles}
             />

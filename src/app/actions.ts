@@ -81,6 +81,10 @@ import {
   shareOAuthAppToWorkspace,
 } from "@/server/integrations/oauth-apps";
 import { markGuideSeen } from "@/server/guides/service";
+import {
+  ISSUE_DETAIL_DEPTH_COOKIE,
+  parseIssueDetailDepth,
+} from "@/lib/issue-detail-depth";
 import { parseProjectsLayout, type ProjectsLayout } from "@/lib/projects-layout";
 import { parseColorPalette, parseThemeMode, themeCookieOptions } from "@/lib/theme";
 import { persistThemeCookie, syncThemeOnLogin, writeUserTheme } from "@/server/appearance/theme";
@@ -1280,6 +1284,32 @@ export async function groupRelatedTasksAction(formData: FormData): Promise<void>
   });
   revalidatePath("/tasks");
   revalidatePath("/settings");
+}
+
+export async function issueDetailDepthAction(formData: FormData): Promise<void> {
+  const user = await userId();
+  const depth = parseIssueDetailDepth(String(formData.get("issueDetailDepth") ?? ""));
+  (await cookies()).set(ISSUE_DETAIL_DEPTH_COOKIE, depth, { path: "/", sameSite: "lax" });
+  await withUser(user, async (tx) => {
+    await tx.execute(sql`
+      insert into user_preferences (
+        user_id, timezone, theme, palette, notify_sync_errors, notify_assignments, issue_detail_depth
+      )
+      values (
+        current_setting('app.current_user_id', true),
+        'UTC',
+        'light',
+        'grove',
+        true,
+        true,
+        ${depth}
+      )
+      on conflict (user_id) do update set
+        issue_detail_depth = excluded.issue_detail_depth,
+        updated_at = now()
+    `);
+  });
+  revalidatePath("/tasks");
 }
 
 export async function themeAction(formData: FormData): Promise<void> {
