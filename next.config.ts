@@ -5,6 +5,12 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   serverExternalPackages: ["postgres"],
+  async redirects() {
+    return [
+      { source: "/tasks", destination: "/issues", permanent: true },
+      { source: "/tasks/:path*", destination: "/issues/:path*", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

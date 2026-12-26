@@ -169,10 +169,10 @@ async function ProjectContent({ params }: { params: Promise<{ projectId: string 
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild variant="outline">
-            <Link href={`/tasks?project=${projectFilter}`}>All issues</Link>
+            <Link href={`/issues?project=${projectFilter}`}>All issues</Link>
           </Button>
           <Button asChild variant="outline">
-            <Link href={`/tasks?view=board&project=${projectFilter}`}>Board</Link>
+            <Link href={`/issues?view=board&project=${projectFilter}`}>Board</Link>
           </Button>
           {canWrite ? (
             <TaskForm
@@ -228,7 +228,7 @@ async function ProjectContent({ params }: { params: Promise<{ projectId: string 
 
       <section data-tour="project-counts" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <ProjectStatCard
-          href={`/tasks?project=${projectFilter}&priority=attention`}
+          href={`/issues?project=${projectFilter}&priority=attention`}
           label="Needs attention"
           value={stats.attention}
           hint="Urgent and high priority"
@@ -236,7 +236,7 @@ async function ProjectContent({ params }: { params: Promise<{ projectId: string 
           iconClassName="text-rose-600"
         />
         <ProjectStatCard
-          href={`/tasks?project=${projectFilter}&status=in_progress`}
+          href={`/issues?project=${projectFilter}&status=in_progress`}
           label="In progress"
           value={stats.inProgress}
           hint="Actively being worked"
@@ -244,7 +244,7 @@ async function ProjectContent({ params }: { params: Promise<{ projectId: string 
           iconClassName="text-amber-500"
         />
         <ProjectStatCard
-          href={`/tasks?project=${projectFilter}&status=blocked`}
+          href={`/issues?project=${projectFilter}&status=blocked`}
           label="Blocked"
           value={stats.blocked}
           hint="Waiting on a dependency"
@@ -252,7 +252,7 @@ async function ProjectContent({ params }: { params: Promise<{ projectId: string 
           iconClassName="text-rose-500"
         />
         <ProjectStatCard
-          href={`/tasks?project=${projectFilter}&status=done`}
+          href={`/issues?project=${projectFilter}&status=done`}
           label="Done this week"
           value={stats.doneWeek}
           hint="Closed in the last seven days"
@@ -260,7 +260,7 @@ async function ProjectContent({ params }: { params: Promise<{ projectId: string 
           iconClassName="text-emerald-500"
         />
         <ProjectStatCard
-          href={`/tasks?project=${projectFilter}&status=open`}
+          href={`/issues?project=${projectFilter}&status=open`}
           label="Open"
           value={stats.open}
           hint="Not started yet"
@@ -268,7 +268,7 @@ async function ProjectContent({ params }: { params: Promise<{ projectId: string 
           iconClassName="text-sky-500"
         />
         <ProjectStatCard
-          href={`/tasks?project=${projectFilter}`}
+          href={`/issues?project=${projectFilter}`}
           label="Due soon"
           value={stats.dueSoon}
           hint="Deadlines in the next seven days"
@@ -276,7 +276,7 @@ async function ProjectContent({ params }: { params: Promise<{ projectId: string 
           iconClassName="text-amber-500"
         />
         <ProjectStatCard
-          href={`/tasks?project=${projectFilter}`}
+          href={`/issues?project=${projectFilter}`}
           label="All issues"
           value={stats.total}
           hint="Everything in this project"
@@ -284,7 +284,7 @@ async function ProjectContent({ params }: { params: Promise<{ projectId: string 
           iconClassName="text-stone-400"
         />
         <ProjectStatCard
-          href={`/tasks?project=${projectFilter}&status=done`}
+          href={`/issues?project=${projectFilter}&status=done`}
           label="Completion"
           value={`${stats.completion}%`}
           hint={`${stats.done} of ${stats.open + stats.inProgress + stats.blocked + stats.done} active`}
@@ -355,7 +355,7 @@ async function ProjectContent({ params }: { params: Promise<{ projectId: string 
       <section className="grid gap-4 md:grid-cols-3 md:items-start">
         <ProjectTaskPanel
           title="Needs attention"
-          href={`/tasks?project=${projectFilter}&priority=attention`}
+          href={`/issues?project=${projectFilter}&priority=attention`}
           empty="Nothing urgent is open."
           count={stats.attention}
         >
@@ -365,7 +365,7 @@ async function ProjectContent({ params }: { params: Promise<{ projectId: string 
         </ProjectTaskPanel>
         <ProjectTaskPanel
           title="In progress"
-          href={`/tasks?project=${projectFilter}&status=in_progress`}
+          href={`/issues?project=${projectFilter}&status=in_progress`}
           empty="No work is in progress."
           count={stats.inProgress}
         >
@@ -375,7 +375,7 @@ async function ProjectContent({ params }: { params: Promise<{ projectId: string 
         </ProjectTaskPanel>
         <ProjectTaskPanel
           title="Blocked"
-          href={`/tasks?project=${projectFilter}&status=blocked`}
+          href={`/issues?project=${projectFilter}&status=blocked`}
           empty="Nothing is blocked."
           count={stats.blocked}
         >
@@ -392,7 +392,7 @@ async function ProjectContent({ params }: { params: Promise<{ projectId: string 
             <p className="text-sm text-muted">Latest updates across this project.</p>
           </div>
           <Link
-            href={`/tasks?project=${projectFilter}`}
+            href={`/issues?project=${projectFilter}`}
             className="text-sm font-medium transition hover:underline"
           >
             Open full list
@@ -402,7 +402,7 @@ async function ProjectContent({ params }: { params: Promise<{ projectId: string 
         <ul className="mt-3 divide-y rounded-lg border bg-card">
           {recentTasks.map((task) => (
             <li key={task.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 text-sm">
-              <Link href={`/tasks/${task.id}`} className="min-w-0 flex-1 transition-colors hover:text-foreground">
+              <Link href={`/issues/${task.id}`} className="min-w-0 flex-1 transition-colors hover:text-foreground">
                 <p className="font-medium underline-offset-2 hover:underline">{task.title}</p>
                 <p className="text-xs text-muted">
                   {task.status.replace("_", " ")} · {task.priority}

@@ -18,7 +18,7 @@ export function TaskDeleteDialog({
   workspaceId,
   taskIds,
   hasRemoteTasks = false,
-  returnTo = "/tasks",
+  returnTo = "/issues",
   triggerLabel = "Delete",
   triggerVariant = "outline",
   triggerSize,

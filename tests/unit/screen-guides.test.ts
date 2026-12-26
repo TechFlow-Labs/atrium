@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { APP_TOUR, GUIDES, guideIdForPath, resolveGuide } from "@/lib/screen-guides";
 
 // Console routes that only redirect and never render, so they need no guide.
-const REDIRECT_ONLY_ROUTES = new Set(["calendar"]);
+const REDIRECT_ONLY_ROUTES = new Set(["calendar", "tasks"]);
 
 // Every data-tour="..." attribute declared in the source tree.
 function declaredTourTargets(): Set<string> {
@@ -70,6 +70,8 @@ describe("screen guides", () => {
 
   it("maps list and detail paths to their guides", () => {
     expect(guideIdForPath("/home")).toBe("home");
+    expect(guideIdForPath("/issues")).toBe("tasks");
+    expect(guideIdForPath("/issues/abc")).toBe("task");
     expect(guideIdForPath("/tasks")).toBe("tasks");
     expect(guideIdForPath("/tasks/abc")).toBe("task");
     expect(guideIdForPath("/projects/abc")).toBe("project");

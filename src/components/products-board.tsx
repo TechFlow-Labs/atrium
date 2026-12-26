@@ -264,7 +264,7 @@ export function ProductsBoard({
               icon={FolderKanban}
             />
             <ProjectStatCard
-              href="/tasks?priority=attention"
+              href="/issues?priority=attention"
               label="Needs attention"
               value={issues.attention}
               hint={`${issues.dueSoon} due soon`}
@@ -272,7 +272,7 @@ export function ProductsBoard({
               iconClassName="text-amber-500"
             />
             <ProjectStatCard
-              href="/tasks"
+              href="/issues"
               label="Completion"
               value={`${issues.completion}%`}
               hint={`${issues.open + issues.inProgress + issues.blocked} open · ${issues.done} done`}
@@ -283,21 +283,21 @@ export function ProductsBoard({
 
           <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <ProjectStatCard
-              href="/tasks?status=open"
+              href="/issues?status=open"
               label="Open"
               value={issues.open}
               hint="Ready to start"
               icon={CircleDot}
             />
             <ProjectStatCard
-              href="/tasks?status=in_progress"
+              href="/issues?status=in_progress"
               label="In progress"
               value={issues.inProgress}
               hint="Actively worked"
               icon={ListTodo}
             />
             <ProjectStatCard
-              href="/tasks?status=blocked"
+              href="/issues?status=blocked"
               label="Blocked"
               value={issues.blocked}
               hint="Waiting on something"
@@ -305,7 +305,7 @@ export function ProductsBoard({
               iconClassName="text-rose-500"
             />
             <ProjectStatCard
-              href="/tasks?status=done"
+              href="/issues?status=done"
               label="Done"
               value={issues.done}
               hint="Completed issues"

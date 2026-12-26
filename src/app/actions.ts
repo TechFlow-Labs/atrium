@@ -111,7 +111,7 @@ function revalidateConsoleData(extra: string[] = []): void {
   revalidatePath("/schedule");
   revalidatePath("/projects", "layout");
   revalidatePath("/products", "layout");
-  revalidatePath("/tasks", "layout");
+  revalidatePath("/issues", "layout");
   for (const path of extra) {
     if (path.startsWith("/")) revalidatePath(path);
   }
@@ -659,7 +659,7 @@ export async function loadSchedulePanelAction(
 }
 
 export async function createTaskAction(_state: ActionState, formData: FormData): Promise<ActionState> {
-  const returnTo = String(formData.get("returnTo") ?? "/tasks");
+  const returnTo = String(formData.get("returnTo") ?? "/issues");
   let projectId = String(formData.get("projectId") ?? "");
   try {
     const uid = await userId();
@@ -749,9 +749,9 @@ export async function updateTaskAction(formData: FormData): Promise<void> {
     dueAt: formData.has("dueAt") ? String(formData.get("dueAt") ?? "") || null : undefined,
     assigneeUserId: formData.has("assigneeUserId") ? String(formData.get("assigneeUserId") ?? "") || null : undefined,
   });
-  const returnTo = String(formData.get("returnTo") ?? "/tasks");
+  const returnTo = String(formData.get("returnTo") ?? "/issues");
   revalidateConsoleData([
-    `/tasks/${taskId}`,
+    `/issues/${taskId}`,
     ...(returnTo.startsWith("/") ? [returnTo] : []),
   ]);
   if (String(formData.get("silent") ?? "") === "1") {
@@ -763,7 +763,7 @@ export async function updateTaskAction(formData: FormData): Promise<void> {
 export async function updateTaskDetailAction(_state: ActionState, formData: FormData): Promise<ActionState> {
   const taskId = String(formData.get("taskId") ?? "");
   const version = Number(formData.get("version"));
-  const returnTo = String(formData.get("returnTo") ?? `/tasks/${taskId}`);
+  const returnTo = String(formData.get("returnTo") ?? `/issues/${taskId}`);
   try {
     await updateTask(await userId(), String(formData.get("workspaceId")), taskId, {
       version,
@@ -781,7 +781,7 @@ export async function updateTaskDetailAction(_state: ActionState, formData: Form
     return { error: error instanceof Error ? error.message : "Could not update the task" };
   }
   revalidateConsoleData([
-    `/tasks/${taskId}`,
+    `/issues/${taskId}`,
     ...(returnTo.startsWith("/") ? [returnTo] : []),
   ]);
   const silent = String(formData.get("silent") ?? "") === "1";
@@ -808,20 +808,20 @@ export async function setTaskIssueKindAction(input: {
     unstable_rethrow(error);
     return { error: error instanceof Error ? error.message : "Could not set the issue kind" };
   }
-  revalidateConsoleData([`/tasks/${input.taskId}`, "/tasks"]);
+  revalidateConsoleData([`/issues/${input.taskId}`, "/issues"]);
   return { notice: "Saved", version: input.version + 1 };
 }
 
 export async function addTaskCommentAction(_state: ActionState, formData: FormData): Promise<ActionState> {
   const taskId = String(formData.get("taskId") ?? "");
-  const returnTo = String(formData.get("returnTo") ?? `/tasks/${taskId}`);
+  const returnTo = String(formData.get("returnTo") ?? `/issues/${taskId}`);
   try {
     await addTaskComment(await userId(), taskId, String(formData.get("body") ?? ""));
   } catch (error) {
     unstable_rethrow(error);
     return { error: error instanceof Error ? error.message : "Could not add the comment" };
   }
-  revalidateConsoleData([`/tasks/${taskId}`, ...(returnTo.startsWith("/") ? [returnTo] : [])]);
+  revalidateConsoleData([`/issues/${taskId}`, ...(returnTo.startsWith("/") ? [returnTo] : [])]);
   redirect(returnTo);
 }
 
@@ -845,7 +845,7 @@ export async function addFigmaCommentAction(_state: ActionState, formData: FormD
 export async function addTaskLinkAction(_state: ActionState, formData: FormData): Promise<ActionState> {
   const taskId = String(formData.get("taskId") ?? "");
   const relatedId = String(formData.get("toTaskId") ?? "");
-  const returnTo = String(formData.get("returnTo") ?? `/tasks/${taskId}`);
+  const returnTo = String(formData.get("returnTo") ?? `/issues/${taskId}`);
   try {
     await addTaskLink(await userId(), String(formData.get("workspaceId")), {
       fromTaskId: taskId,
@@ -857,8 +857,8 @@ export async function addTaskLinkAction(_state: ActionState, formData: FormData)
     return { error: error instanceof Error ? error.message : "Could not link the tasks" };
   }
   revalidateConsoleData([
-    `/tasks/${taskId}`,
-    ...(relatedId ? [`/tasks/${relatedId}`] : []),
+    `/issues/${taskId}`,
+    ...(relatedId ? [`/issues/${relatedId}`] : []),
     ...(returnTo.startsWith("/") ? [returnTo] : []),
   ]);
   redirect(returnTo);
@@ -867,11 +867,11 @@ export async function addTaskLinkAction(_state: ActionState, formData: FormData)
 export async function removeTaskLinkAction(formData: FormData): Promise<void> {
   const taskId = String(formData.get("taskId") ?? "");
   const relatedTaskId = String(formData.get("relatedTaskId") ?? "");
-  const returnTo = String(formData.get("returnTo") ?? `/tasks/${taskId}`);
+  const returnTo = String(formData.get("returnTo") ?? `/issues/${taskId}`);
   await removeTaskLink(await userId(), String(formData.get("workspaceId")), String(formData.get("linkId")));
   revalidateConsoleData([
-    `/tasks/${taskId}`,
-    ...(relatedTaskId ? [`/tasks/${relatedTaskId}`] : []),
+    `/issues/${taskId}`,
+    ...(relatedTaskId ? [`/issues/${relatedTaskId}`] : []),
     ...(returnTo.startsWith("/") ? [returnTo] : []),
   ]);
   redirect(returnTo);
@@ -898,8 +898,8 @@ export async function bulkTaskAction(formData: FormData): Promise<void> {
     status: formData.get("status") ? (String(formData.get("status")) as "done") : undefined,
     priority: formData.get("priority") ? (String(formData.get("priority")) as "high") : undefined,
   });
-  revalidateConsoleData(ids.map((id) => `/tasks/${id}`));
-  redirect("/tasks");
+  revalidateConsoleData(ids.map((id) => `/issues/${id}`));
+  redirect("/issues");
 }
 
 export async function deleteTasksAction(
@@ -909,14 +909,14 @@ export async function deleteTasksAction(
   const workspaceId = String(formData.get("workspaceId") ?? "");
   const ids = formData.getAll("ids").map(String).filter(Boolean);
   const alsoRemote = formData.get("alsoRemote") === "on" || formData.get("alsoRemote") === "true";
-  const returnTo = String(formData.get("returnTo") ?? "/tasks");
+  const returnTo = String(formData.get("returnTo") ?? "/issues");
   try {
     await deleteTasks(await userId(), workspaceId, { ids, alsoRemote });
     revalidateConsoleData([
-      ...ids.map((id) => `/tasks/${id}`),
+      ...ids.map((id) => `/issues/${id}`),
       ...(returnTo.startsWith("/") ? [returnTo] : []),
     ]);
-    redirect(returnTo.startsWith("/") ? returnTo : "/tasks");
+    redirect(returnTo.startsWith("/") ? returnTo : "/issues");
   } catch (error) {
     unstable_rethrow(error);
     return { error: error instanceof Error ? error.message : "Could not delete the tasks" };
@@ -982,14 +982,14 @@ export async function transferTasksAction(
       secure: process.env.NODE_ENV === "production",
     });
     revalidateConsoleData([
-      ...ids.map((id) => `/tasks/${id}`),
-      ...result.transferred.map((row) => `/tasks/${row.toId}`),
+      ...ids.map((id) => `/issues/${id}`),
+      ...result.transferred.map((row) => `/issues/${row.toId}`),
       `/projects/${destinationProjectId}`,
     ]);
     if (result.transferred.length === 1) {
-      redirect(`/tasks/${result.transferred[0].toId}`);
+      redirect(`/issues/${result.transferred[0].toId}`);
     }
-    redirect("/tasks");
+    redirect("/issues");
   } catch (error) {
     unstable_rethrow(error);
     return { error: error instanceof Error ? error.message : "Could not transfer the tasks" };
@@ -1157,7 +1157,7 @@ export async function syncNowAction(workspaceId: string): Promise<ActionState> {
   try {
     const result = await syncWorkspaceNow(await userId(), workspaceId);
     // Invalidate list/detail caches; the Sync button also calls router.refresh() for the open page.
-    revalidateConsoleData(["/sync", "/tasks", "/projects", "/products", "/home", "/schedule"]);
+    revalidateConsoleData(["/sync", "/issues", "/projects", "/products", "/home", "/schedule"]);
     if (result.synced === 0) {
       return { notice: "Nothing to sync — connect a project first." };
     }
@@ -1276,7 +1276,7 @@ export async function groupRelatedTasksAction(formData: FormData): Promise<void>
         updated_at = now()
     `);
   });
-  revalidatePath("/tasks");
+  revalidatePath("/issues");
   revalidatePath("/settings");
 }
 

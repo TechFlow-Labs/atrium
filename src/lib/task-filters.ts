@@ -64,5 +64,5 @@ export function buildTasksHref(values: FilterValues): string {
   if (values.dueBefore) params.set("dueBefore", values.dueBefore);
   if (values.dueAfter) params.set("dueAfter", values.dueAfter);
   const query = params.toString();
-  return query ? `/tasks?${query}` : "/tasks";
+  return query ? `/issues?${query}` : "/issues";
 }

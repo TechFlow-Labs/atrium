@@ -124,7 +124,7 @@ export function CalendarGantt({
                           <div className="sticky left-0 z-10 flex min-w-0 items-center gap-1.5 border-r bg-card/95 px-3 py-2 backdrop-blur">
                             <ProviderIcon provider={task.provider} className="shrink-0" />
                             <Link
-                              href={`/tasks/${String(task.id)}`}
+                              href={`/issues/${String(task.id)}`}
                               className="min-w-0 truncate text-sm font-medium hover:underline"
                               title={task.title}
                             >
@@ -159,7 +159,7 @@ export function CalendarGantt({
                               />
                             ) : null}
                             <Link
-                              href={`/tasks/${String(task.id)}`}
+                              href={`/issues/${String(task.id)}`}
                               title={`${task.title} · due ${due.toISOString().slice(0, 10)}`}
                               className={cn(
                                 "absolute top-1/2 flex h-6 -translate-y-1/2 items-center truncate rounded-md px-2 text-[11px] font-medium text-white shadow-sm",

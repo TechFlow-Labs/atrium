@@ -52,6 +52,7 @@ test("seeded workspaces stay separate on a phone-sized screen", async ({ page })
   await expect(page.getByRole("heading", { name: "Harbor Ledger" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Confirm the vendor shortlist/ })).toHaveCount(0);
   await page.goto("/tasks");
-  await expect(page.getByRole("link", { name: "Tasks" })).toBeVisible();
+  await expect(page).toHaveURL(/\/issues(?:\?|$)/);
+  await expect(page.getByRole("link", { name: "Issues" })).toBeVisible();
   await expect(page.getByText("File the quarter receipts")).toBeVisible();
 });

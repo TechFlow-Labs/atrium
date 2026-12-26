@@ -29,7 +29,7 @@ type CreateOption = {
 
 const OPTIONS: CreateOption[] = [
   {
-    href: "/tasks",
+    href: "/issues",
     title: "New issue",
     description: "Add work to a project",
     detail: "Create an issue in this workspace. Native projects accept full edits; provider projects only expose supported fields.",
