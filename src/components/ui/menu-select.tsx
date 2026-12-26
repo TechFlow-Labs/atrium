@@ -101,6 +101,7 @@ export function MenuSelect({
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="start"
+          collisionPadding={8}
           className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-48"
           {...menu.contentProps}
         >

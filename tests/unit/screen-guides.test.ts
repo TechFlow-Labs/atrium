@@ -70,6 +70,7 @@ describe("screen guides", () => {
 
   it("maps list and detail paths to their guides", () => {
     expect(guideIdForPath("/home")).toBe("home");
+    expect(guideIdForPath("/today")).toBe("today");
     expect(guideIdForPath("/tasks")).toBe("tasks");
     expect(guideIdForPath("/tasks/abc")).toBe("task");
     expect(guideIdForPath("/projects/abc")).toBe("project");

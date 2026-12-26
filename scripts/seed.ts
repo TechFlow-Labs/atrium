@@ -207,6 +207,49 @@ async function main(): Promise<void> {
     });
   }
 
+  const northwind = (await listWorkspaces(mira)).find((workspace) => workspace.name === "Northwind Studio");
+  if (northwind) {
+    const { withUser } = await import("../src/server/db/client");
+    const { sql } = await import("drizzle-orm");
+    const { createDailyTask } = await import("../src/server/daily-tasks/service");
+    const { calendarDateInTimeZone, shiftCalendarDate } = await import("../src/lib/daily-tasks");
+    const existing = await withUser(mira, async (tx) =>
+      tx.execute<{ count: number }>(sql`
+        select count(*)::int as count from daily_tasks
+        where user_id = ${mira}
+          and workspace_id = ${northwind.id}::uuid
+      `),
+    );
+    if (Number(existing[0]?.count ?? 0) === 0) {
+      const vendor = await withUser(mira, async (tx) =>
+        tx.execute<{ id: string }>(sql`
+          select id from tasks
+          where workspace_id = ${northwind.id}::uuid
+            and deleted_at is null
+            and title = 'Confirm the vendor shortlist'
+          limit 1
+        `),
+      );
+      await createDailyTask(mira, northwind.id, { title: "Sketch the homepage hero" });
+      await createDailyTask(mira, northwind.id, {
+        title: "Reply on the vendor shortlist",
+        taskId: vendor[0]?.id ?? null,
+      });
+      await withUser(mira, async (tx) => {
+        const prefs = await tx.execute<{ timezone: string }>(sql`
+          select timezone from user_preferences
+          where user_id = current_setting('app.current_user_id', true)
+        `);
+        const today = calendarDateInTimeZone(new Date(), prefs[0]?.timezone ?? "UTC");
+        const yesterday = shiftCalendarDate(today, -1);
+        await tx.execute(sql`
+          insert into daily_tasks (user_id, workspace_id, title, status, closed_on)
+          values (${mira}, ${northwind.id}::uuid, 'Send the standup note', 'done', ${yesterday}::date)
+        `);
+      });
+    }
+  }
+
   console.log("Seeded Mira Vell and Jonas Reid.");
   console.log("Password for both accounts: atrium-demo-12");
   await closeDb();

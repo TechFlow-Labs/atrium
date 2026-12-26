@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  date,
   index,
   integer,
   jsonb,
@@ -459,5 +460,24 @@ export const mcpTokens = pgTable(
   (table) => [
     index("mcp_tokens_user_idx").on(table.userId),
     index("mcp_tokens_workspace_idx").on(table.workspaceId),
+  ],
+);
+
+export const dailyTasks = pgTable(
+  "daily_tasks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id").notNull(),
+    workspaceId: uuid("workspace_id").notNull(),
+    title: text("title").notNull(),
+    taskId: uuid("task_id"),
+    status: text("status").$type<"open" | "done" | "dropped">().notNull().default("open"),
+    closedOn: date("closed_on"),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("daily_tasks_owner_open_idx").on(table.userId, table.workspaceId),
+    index("daily_tasks_owner_closed_idx").on(table.userId, table.workspaceId, table.closedOn),
   ],
 );

@@ -10,6 +10,7 @@ The repository started empty. There was no application code, schema, or shared d
 
 - Workspaces, memberships, and invitations.
 - Projects, milestones, and tasks.
+- Personal daily tasks, visible only to the member who wrote them.
 - Integrations and provider project connections.
 - Sync engine, outbox, webhooks, and conflict records.
 - Audit events and user preferences.

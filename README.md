@@ -28,6 +28,8 @@ Seeded accounts, both with password `atrium-demo-12`:
 - `mira.vell@atrium.local` — Northwind Studio, plus a private Harbor Ledger workspace
 - `jonas.reid@atrium.local` — member of Northwind Studio only
 
+**Today** (`/today`) is Mira's private daily list for the workspace she has open. Jonas cannot see or edit those tasks. Unfinished items roll onto the next day. Finished and dropped items stay on the day they were closed. Linking a project issue is optional and does not add the daily task to that issue. The calendar day follows the timezone in Settings (UTC until you change it).
+
 Set `EMBEDDED_WORKER=true` to process the sync queue inside `pnpm dev`. Otherwise run `pnpm worker` in another terminal.
 
 ## MCP (AI clients)

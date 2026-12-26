@@ -20,6 +20,7 @@ import {
   GripVertical,
   Home,
   CircleDot,
+  ListTodo,
   MessagesSquare,
   NotebookPen,
   PanelLeftClose,
@@ -40,6 +41,7 @@ type NavLink = { label: string; href: string; icon: LucideIcon; group: string | 
 
 const LINKS: NavLink[] = [
   { label: "Home", href: "/home", icon: Home, group: null },
+  { label: "Today", href: "/today", icon: ListTodo, group: "work" },
   { label: "Products", href: "/products", icon: Boxes, group: "work" },
   { label: "Projects", href: "/projects", icon: FolderKanban, group: "work" },
   { label: "Issues", href: "/issues", icon: CircleDot, group: "work" },

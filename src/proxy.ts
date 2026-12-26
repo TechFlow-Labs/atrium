@@ -4,6 +4,7 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const protectedPath = [
     "/home",
+    "/today",
     "/products",
     "/projects",
     "/issues",
@@ -29,6 +30,7 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/home/:path*",
+    "/today/:path*",
     "/products/:path*",
     "/projects/:path*",
     "/issues/:path*",
@@ -41,6 +43,7 @@ export const config = {
     "/settings/:path*",
     "/audit/:path*",
     "/home",
+    "/today",
     "/products",
     "/projects",
     "/issues",
